@@ -69,7 +69,56 @@ Quando quiser restringir o banco, substitua as regras em **Realtime Database →
         ".write": true,
         ".validate": "newData.isNumber() && newData.val() >= 0"
       }
+    },
+    "racha": {
+      ".read": true,
+      ".write": true
     }
   }
 }
 ```
+
+---
+
+# ⚽ Pelada Certa — MVP de negócio nichado
+
+> **A dor:** todo organizador de pelada/mensal briga com as mesmas 3 coisas no
+> caos do grupo de WhatsApp — (1) *quem confirmou presença*, (2) *montar times
+> equilibrados* sem treta, e (3) o pior: **banca a diária da quadra do próprio
+> bolso** e fica cobrando o Pix de cada um. Os apps existentes ou pedem cadastro,
+> ou não resolvem o dinheiro.
+
+**O produto:** um link único, **sem cadastro**. O organizador cria o racha em
+20 segundos, manda o link no grupo, a galera confirma presença em tempo real,
+o app sorteia **times equilibrados por nível** e faz a **vaquinha da diária**
+mostrando quem já pagou o Pix. Mesma filosofia (nome + link + realtime) do site
+de votação de uniformes.
+
+### Como usar
+
+1. Abra **`pelada.html`** (ou publique junto no GitHub Pages: `.../pelada.html`).
+2. Preencha nome, dia/hora, jogadores por time, valor da diária e sua chave Pix.
+3. Clique em **Criar e gerar link** → copie o link e cole no grupo do zap.
+4. Cada jogador abre o link, escolhe o nível (1–5 ★) e confirma presença.
+5. Aba **Times** → escolha 2/3/4 times → **Sortear** (snake draft equilibra a força).
+6. Aba **Caixa** → divide a diária por cabeça e marca quem já pagou o Pix.
+
+O sorteio usa *snake draft* por nível: ordena por estrelas e distribui em zigue-zague,
+o que mantém a soma de força dos times praticamente igual (ex.: 5-4-3-2-1 vs 5-4-3-2-1).
+
+### Arquitetura
+
+- **Realtime** via Firebase Realtime Database, no nó `racha/<id>` (adicione a
+  regra acima). Cada pelada tem um `id` curto na URL (`pelada.html#abc123`).
+- **Fallback local:** se o SDK do Firebase não carregar, o app cai para
+  `localStorage` e segue funcional em um dispositivo.
+- Só o **organizador** (quem criou, marcado no `localStorage`) sorteia times e
+  marca pagamentos; qualquer um confirma a própria presença.
+
+### Modelo de negócio (visão)
+
+- **Grátis:** 1 pelada por vez, presença + sorteio + vaquinha.
+- **Pro (assinatura):** peladas recorrentes, histórico financeiro, ranking de
+  artilheiros/assistências, cobrança automática por Pix, lista de espera.
+- **B2B white-label:** quadras/society alugam a ferramenta com a própria marca
+  para reter clientes e organizar horários.

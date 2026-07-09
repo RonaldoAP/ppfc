@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelada Certa — Organize sua pelada sem stress</title>
+  <meta name="description" content="Confirme presença, sorteie times equilibrados e faça a vaquinha da diária — tudo em um link só, sem cadastro." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pelada.css" />
+</head>
+<body>
+  <header class="pc-header">
+    <div class="container">
+      <span class="pc-badge">⚽ Pelada Certa</span>
+      <p class="pc-tagline">Confirme presença · Times equilibrados · Vaquinha da diária</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ─────────── SETUP: criar racha ─────────── -->
+    <section id="screen-setup" class="screen">
+      <div class="card setup-card">
+        <h1>Criar pelada</h1>
+        <p class="lead">Monte em 20 segundos e mande o link no grupo. Sem cadastro.</p>
+        <form id="setup-form" class="form-grid">
+          <label class="field">
+            <span>Nome da pelada</span>
+            <input id="f-nome" type="text" placeholder="Ex: Pelada de quinta" maxlength="50" required />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Dia e hora</span>
+              <input id="f-data" type="text" placeholder="Qui 20h" maxlength="30" required />
+            </label>
+            <label class="field">
+              <span>Local</span>
+              <input id="f-local" type="text" placeholder="Society do Zé" maxlength="40" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Jogadores por time</span>
+              <select id="f-portime">
+                <option value="5">5 (Society)</option>
+                <option value="6">6</option>
+                <option value="7">7 (Fut7)</option>
+                <option value="11">11 (Campo)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Diária da quadra (R$)</span>
+              <input id="f-valor" type="number" min="0" step="10" placeholder="200" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Chave Pix pra receber (opcional)</span>
+            <input id="f-pix" type="text" placeholder="seu-pix@email.com ou telefone" maxlength="80" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">Criar e gerar link →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ─────────── RACHA ─────────── -->
+    <section id="screen-racha" class="screen hidden">
+      <div class="racha-head">
+        <div>
+          <h1 id="r-nome">—</h1>
+          <p class="racha-meta"><span id="r-data"></span> · <span id="r-local"></span></p>
+        </div>
+        <button id="btn-share" class="btn btn-ghost">🔗 Copiar link</button>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="tab-presenca">✅ Presença</button>
+        <button class="tab" data-tab="tab-times">🔀 Times</button>
+        <button class="tab" data-tab="tab-caixa">💰 Caixa</button>
+      </nav>
+
+      <!-- TAB PRESENÇA -->
+      <div id="tab-presenca" class="tab-panel">
+        <div class="card">
+          <div class="confirm-head">
+            <h2>Quem vai jogar</h2>
+            <span class="count-pill"><strong id="count-in">0</strong> confirmados</span>
+          </div>
+
+          <form id="join-form" class="join-form">
+            <input id="j-nome" type="text" placeholder="Seu nome" maxlength="40" required />
+            <div class="level-pick" id="level-pick" title="Seu nível de bola">
+              <button type="button" class="star" data-n="1">★</button>
+              <button type="button" class="star" data-n="2">★</button>
+              <button type="button" class="star" data-n="3">★</button>
+              <button type="button" class="star" data-n="4">★</button>
+              <button type="button" class="star" data-n="5">★</button>
+            </div>
+            <button type="submit" class="btn btn-primary">Confirmar presença</button>
+          </form>
+          <p class="hint">As estrelas (nível) são só pra equilibrar o sorteio. Ninguém julga sua bola 😄</p>
+
+          <ul id="player-list" class="player-list"></ul>
+        </div>
+      </div>
+
+      <!-- TAB TIMES -->
+      <div id="tab-times" class="tab-panel hidden">
+        <div class="card">
+          <div class="confirm-head">
+            <h2>Times equilibrados</h2>
+            <div class="times-controls">
+              <label class="mini-field">
+                Times:
+                <select id="num-times">
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+              <button id="btn-sortear" class="btn btn-primary btn-sm">🎲 Sortear</button>
+            </div>
+          </div>
+          <div id="teams-wrap" class="teams-wrap">
+            <p class="empty-state">Ninguém sorteado ainda. Confirme a galera e clique em <strong>Sortear</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB CAIXA -->
+      <div id="tab-caixa" class="tab-panel hidden">
+        <div class="card">
+          <h2>Vaquinha da diária</h2>
+          <div class="caixa-summary">
+            <div class="caixa-stat">
+              <span class="caixa-label">Diária</span>
+              <strong id="c-total">R$ 0</strong>
+            </div>
+            <div class="caixa-stat">
+              <span class="caixa-label">Por cabeça</span>
+              <strong id="c-head">R$ 0</strong>
+            </div>
+            <div class="caixa-stat caixa-ok">
+              <span class="caixa-label">Arrecadado</span>
+              <strong id="c-got">R$ 0</strong>
+            </div>
+            <div class="caixa-stat caixa-miss">
+              <span class="caixa-label">Falta</span>
+              <strong id="c-miss">R$ 0</strong>
+            </div>
+          </div>
+
+          <div id="pix-box" class="pix-box hidden">
+            <span>Pix: <strong id="pix-key"></strong></span>
+            <button id="btn-copy-pix" class="btn btn-ghost btn-sm">Copiar</button>
+          </div>
+
+          <div class="caixa-bar-bg"><div id="caixa-bar" class="caixa-bar"></div></div>
+
+          <ul id="pay-list" class="pay-list"></ul>
+          <p class="hint">Toque no nome pra marcar quem já pagou. Chega de bancar a quadra sozinho.</p>
+        </div>
+      </div>
+
+      <button id="btn-new" class="btn btn-ghost btn-block btn-new">+ Criar outra pelada</button>
+    </section>
+
+  </main>
+
+  <footer class="pc-footer">
+    <div class="container">
+      <p>Pelada Certa · MVP · organize sua pelada em um link só</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="pelada.js"></script>
+</body>
+</html>
